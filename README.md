@@ -91,7 +91,7 @@ back onto the read-only prefix whitelist (`cat`, `ls`, `df`, `free`, `ps`, `ss`,
 ## Quick start
 
 ```bash
-git clone https://github.com/your-org/fleet-sre-mcp.git
+git clone https://github.com/dfy5535/fleet-sre-mcp.git
 cd fleet-sre-mcp
 
 python3 -m venv .venv
