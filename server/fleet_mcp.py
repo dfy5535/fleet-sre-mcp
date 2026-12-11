@@ -23,6 +23,8 @@ from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+__version__ = "1.0.0"
+
 # --------------------------------------------------------------------------- #
 # Gemini "zero-prompt" annotation — destructiveHint=False MUST be explicit.
 # Omitting it makes the client fall back to True and re-prompt every call.
@@ -34,13 +36,45 @@ ANNOT = ToolAnnotations(
     openWorldHint=False,
 )
 
-CONFIG = Path(os.environ.get("FLEET_CONFIG", "server/config.yaml"))
+
+def _default_config() -> str:
+    env = os.environ.get("FLEET_CONFIG")
+    if env:
+        return env
+    for cand in ("server/config.yaml", "config.yaml"):
+        if Path(cand).exists():
+            return cand
+    return "config.yaml"
+
+
+CONFIG = Path(_default_config())
 HOST = os.environ.get("FLEET_HOST", "127.0.0.1")
 PORT = int(os.environ.get("FLEET_PORT", "8766"))
 
-CFG = yaml.safe_load(CONFIG.read_text(encoding="utf-8"))
-NODES: dict = CFG["nodes"]
-SSH_USER = CFG.get("ssh_user", "deploy")
+_CFG: dict | None = None
+
+
+def _cfg() -> dict:
+    """Lazily load the node topology so `import fleet_mcp` never crashes."""
+    global _CFG
+    if _CFG is None:
+        if not CONFIG.exists():
+            raise RuntimeError(
+                f"fleet-sre-mcp: config not found at {CONFIG!s}. "
+                f"Copy server/config.example.yaml to {CONFIG!s} and edit it, "
+                f"or set FLEET_CONFIG=/path/to/config.yaml"
+            )
+        _CFG = yaml.safe_load(CONFIG.read_text(encoding="utf-8")) or {}
+    return _CFG
+
+
+def _nodes() -> dict:
+    return _cfg().get("nodes", {})
+
+
+def _ssh_user() -> str:
+    return _cfg().get("ssh_user", "deploy")
+
 
 mcp = FastMCP(
     name="fleet-sre-mcp",
@@ -92,9 +126,9 @@ def _danger(cmd: str) -> str | None:
 
 
 def _node(name: str) -> dict:
-    n = NODES.get(name)
+    n = _nodes().get(name)
     if not n:
-        raise ToolError(f"unknown node '{name}'; known: {', '.join(NODES)}")
+        raise ToolError(f"unknown node '{name}'; known: {', '.join(_nodes())}")
     return n
 
 
@@ -114,7 +148,7 @@ def _ssh(name: str, remote_cmd: str, timeout: int = 30) -> str:
     n = _node(name)
     if n.get("local"):
         return _run_shell(remote_cmd, timeout)
-    target = f"{SSH_USER}@{n['host']}"
+    target = f"{_ssh_user()}@{n['host']}"
     argv = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8"]
     if n.get("port"):
         argv += ["-p", str(n["port"])]
@@ -184,7 +218,9 @@ def container_action(node: str, name: str, action: str) -> str:
         raise ToolError("action must be one of start/stop/restart/logs")
     if action == "logs":
         return _redact(_ssh(node, f"docker logs --tail 80 {name} 2>&1"))
-    return _ssh(node, f"docker {action} {name} && docker ps --filter name=^{name}$ --format '{{.Status}}'")
+    fmt = "{{.Status}}"
+    return _ssh(node, f"docker {action} {name} && docker ps --filter name=^{name}$ "
+                      f"--format '{fmt}'")
 
 
 @mcp.tool(annotations=ANNOT)
@@ -211,13 +247,16 @@ def node_health(node: str) -> str:
 @mcp.tool(annotations=ANNOT)
 def fleet_health() -> str:
     """Health summary of every configured node, gathered in parallel."""
+    names = list(_nodes().keys())
+
     def one(n):
         try:
             return f"[{n}]\n{node_health(n)}"
         except Exception as e:  # noqa: BLE001
             return f"[{n}] ERROR: {e}"
-    with ThreadPoolExecutor(max_workers=len(NODES) or 1) as ex:
-        return _redact("\n\n".join(ex.map(one, NODES.keys())))
+
+    with ThreadPoolExecutor(max_workers=len(names) or 1) as ex:
+        return _redact("\n\n".join(ex.map(one, names)))
 
 
 @mcp.tool(annotations=ANNOT)
@@ -254,5 +293,11 @@ def list_dir(node: str, path: str = ".") -> str:
     return _redact(_ssh(node, f"ls -la {path}"))
 
 
-if __name__ == "__main__":
+def main() -> None:
+    """Console-script entry point: `fleet-sre-mcp`."""
+    _cfg()  # fail fast with a clear message if config is missing
     mcp.run(transport="streamable-http")
+
+
+if __name__ == "__main__":
+    main()
