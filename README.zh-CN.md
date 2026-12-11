@@ -91,6 +91,17 @@ ANNOT = dict(
 
 ## 快速开始
 
+从 PyPI 安装（服务默认在 `127.0.0.1:8766` 暴露 Streamable HTTP）：
+
+```bash
+pip install fleet-sre-mcp
+cp "$(python3 -c 'import sys;print(sys.prefix)')/share/fleet-sre-mcp/examples/config.example.yaml" ./config.yaml
+# 编辑 config.yaml：节点 host、ssh_user、identity 路径
+FLEET_CONFIG=./config.yaml fleet-sre-mcp
+```
+
+或直接从源码跑：
+
 ```bash
 git clone https://github.com/dfy5535/fleet-sre-mcp.git
 cd fleet-sre-mcp
