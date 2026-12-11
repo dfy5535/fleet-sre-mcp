@@ -98,6 +98,17 @@ back onto the read-only prefix whitelist (`cat`, `ls`, `df`, `free`, `ps`, `ss`,
 
 ## Quick start
 
+Install from PyPI (the server exposes Streamable HTTP on `127.0.0.1:8766`):
+
+```bash
+pip install fleet-sre-mcp
+cp "$(python3 -c 'import sys;print(sys.prefix)')/share/fleet-sre-mcp/examples/config.example.yaml" ./config.yaml
+# edit config.yaml: node hosts, ssh_user, identity paths
+FLEET_CONFIG=./config.yaml fleet-sre-mcp
+```
+
+Or run straight from source:
+
 ```bash
 git clone https://github.com/dfy5535/fleet-sre-mcp.git
 cd fleet-sre-mcp
