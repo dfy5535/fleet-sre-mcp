@@ -1,10 +1,19 @@
 # fleet-sre-mcp
 
-> 面向前 Agent 时代的、从生产环境提炼出来的开源**多节点 Linux 机群 MCP 服务器**。
-> 12 个工具、Streamable HTTP 传输、路径令牌鉴权、灾难性命令红线，以及最关键的——
-> **Gemini「零弹窗」工具注解**，让 AI Agent 能操作整片机群，而不用每次调用都弹确认框。
-
 **简体中文** | [English](README.md)
+
+[![CI Gate](https://github.com/dfy5535/fleet-sre-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/dfy5535/fleet-sre-mcp/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![MCP Transport](https://img.shields.io/badge/transport-Streamable%20HTTP-orange.svg)](https://modelcontextprotocol.io/)
+[![Agent Skills](https://img.shields.io/badge/skills-SKILL.md-brightgreen.svg)](./server/skills/cluster-sre-engineer/SKILL.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#)
+
+> **彻底告别一小时内点五十次「允许」的痛苦，彻底封死 AI 误删生产库的毁灭风险。**
+>
+> **生产级淬炼 · 爆炸半径防护 · 零弹窗免打断 · 自主 SRE 引擎**
+> —— 从真实跨国多节点生产环境提炼：攻克 Gemini 网页端连续弹窗 Bug，内置灾难级红线拦截、
+> 原子级自动回滚，与免 `@` 自动唤醒的 `SKILL.md`，原生适配 Gemini / Antigravity / Claude Code / Cursor / GitHub Copilot。
 
 本项目是对一套真实四节点生产拓扑（边缘枢纽 + 大陆生产主机 + 海外渲染节点 + 浏览器自动化节点）
 的脱敏、通用化抽取。所有 IP、域名、路径令牌、凭据与私有路径均已替换为
