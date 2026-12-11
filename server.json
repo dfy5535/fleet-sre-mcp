@@ -1,0 +1,45 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.dfy5535/fleet-sre-mcp",
+  "description": "Autonomous multi-node Linux SRE MCP server: zero-popup Gemini annotations, read-only command whitelists, hard-coded catastrophic red lines, atomic .bak auto-rollback, and a native auto-routing SKILL.md.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/dfy5535/fleet-sre-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "fleet-sre-mcp",
+      "version": "1.0.0",
+      "runtimeHint": "uvx",
+      "packageArguments": [],
+      "transport": {
+        "type": "streamable-http",
+        "url": "http://127.0.0.1:8766/mcp"
+      },
+      "environmentVariables": [
+        {
+          "name": "FLEET_CONFIG",
+          "description": "Path to the node topology YAML (copy server/config.example.yaml and edit).",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "FLEET_HOST",
+          "description": "Bind address for the Streamable HTTP listener.",
+          "default": "127.0.0.1",
+          "format": "string",
+          "isRequired": false
+        },
+        {
+          "name": "FLEET_PORT",
+          "description": "Port for the Streamable HTTP listener.",
+          "default": "8766",
+          "format": "string",
+          "isRequired": false
+        }
+      ]
+    }
+  ]
+}
