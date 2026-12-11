@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+server/config.yaml
+*.bak-*
+*.bak.*
+.env
+.env.*
+!.env.example
