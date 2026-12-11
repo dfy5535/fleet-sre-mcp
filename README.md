@@ -2,10 +2,18 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> A production-derived, open-source **multi-node Linux fleet MCP server** for the agent era.
-> 12 tools, Streamable HTTP transport, path-token auth, catastrophic-command red lines, and —
-> critically — **Gemini "zero-prompt" tool annotations** so an AI agent can operate the whole
-> fleet without a confirmation popup on every call.
+[![CI Gate](https://github.com/dfy5535/fleet-sre-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/dfy5535/fleet-sre-mcp/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![MCP Transport](https://img.shields.io/badge/transport-Streamable%20HTTP-orange.svg)](https://modelcontextprotocol.io/)
+[![Agent Skills](https://img.shields.io/badge/skills-SKILL.md-brightgreen.svg)](./server/skills/cluster-sre-engineer/SKILL.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#)
+
+> **Stop clicking "Allow" fifty times an hour. Stop letting a rogue agent `rm -rf /` your production fleet.**
+>
+> **Production-hardened multi-node Linux orchestration for autonomous agents** — Gemini *Zero-Popup*
+> execution, hard-coded *Blast-Radius* red lines, atomic `.bak` auto-rollback, and a native
+> auto-routing `SKILL.md` for Gemini, Antigravity, Claude Code, Cursor and GitHub Copilot.
 
 This project is the sanitized, generalized extraction of a real 4-node production topology
 (edge hub + mainland production host + overseas render node + browser-automation node).
