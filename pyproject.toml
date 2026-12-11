@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fleet-sre-mcp"
+version = "1.0.0"
+description = "Autonomous multi-node Linux SRE MCP server — zero-popup Gemini execution, blast-radius red lines, atomic auto-rollback, native SKILL.md."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "dfy5535", email = "dfy5535@users.noreply.github.com" }]
+keywords = ["mcp", "sre", "devops", "ai-agent", "linux", "ssh", "automation", "gemini"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "mcp>=1.30.0,<2.0.0",
+    "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dfy5535/fleet-sre-mcp"
+Repository = "https://github.com/dfy5535/fleet-sre-mcp"
+Changelog = "https://github.com/dfy5535/fleet-sre-mcp/blob/main/CHANGELOG.md"
+Issues = "https://github.com/dfy5535/fleet-sre-mcp/issues"
+
+[project.scripts]
+fleet-sre-mcp = "fleet_mcp:main"
+
+[tool.setuptools]
+package-dir = { "" = "server" }
+py-modules = ["fleet_mcp"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+"*" = ["*.md", "*.yaml", "*.yml", "*.service"]
+
+[tool.setuptools.data-files]
+"share/fleet-sre-mcp/skills" = ["server/skills/cluster-sre-engineer/SKILL.md"]
+"share/fleet-sre-mcp/examples" = [
+    "server/config.example.yaml",
+    "examples/systemd/fleet-mcp.service",
+]
