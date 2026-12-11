@@ -1,0 +1,22 @@
+# fleet-sre-mcp — node topology (SANITIZED)
+# Replace every value below with your own. IPs are RFC-5737 documentation ranges.
+
+ssh_user: deploy
+
+nodes:
+  edge-hub:
+    host: 203.0.113.10
+    # local: true                       # set if the MCP server runs ON this node
+
+  prod-host:
+    host: 203.0.113.11
+    jump: deploy@203.0.113.10            # route through the hub (optional)
+
+  render:
+    host: 203.0.113.12
+    identity: /home/deploy/.ssh/id_ed25519
+    port: 22
+
+  browser:
+    host: 203.0.113.13
+    identity: /home/deploy/.ssh/id_ed25519
