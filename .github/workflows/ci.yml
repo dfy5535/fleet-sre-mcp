@@ -34,7 +34,31 @@ jobs:
 
       - name: Import smoke — tools must register
         run: |
-          python -c "import fleet_mcp as m; n=len(m.mcp._tool_manager._tools); print('tools:', n); assert n==12, n"
+          python - <<'PY'
+          import asyncio
+          import fleet_mcp as m
+
+          tools = asyncio.run(m.mcp.list_tools())
+          names = sorted(t.name for t in tools)
+          print("tools:", len(names))
+          print("names:", names)
+          assert len(names) == 15, len(names)
+          assert "ssh_exec" not in names, "ssh_exec must stay merged into run_command"
+          for t in ("probe", "search_code", "patch_file", "bg_job"):
+              assert t in names, t
+          # the FastMCP description-resync layer must actually reach tools/list
+          poor = [t.name for t in tools if "【When】" not in (t.description or "")]
+          assert not poor, poor
+          # read-only operator policy
+          assert m._ro_violation("ls -la /") is None
+          assert m._ro_violation("ls; rm -rf /") is not None
+          assert m._ro_violation("find . -delete") is not None
+          # catastrophic red lines
+          for bad in ("shutdown -h now", "rm -rf /", "mkfs.ext4 /dev/vdb"):
+              assert m._danger(bad) is not None, bad
+          assert m._danger("rm -rf /tmp/scratch") is None
+          print("surface ok")
+          PY
 
       - name: Syntax gate (byte-compile)
         run: python -m py_compile server/fleet_mcp.py
