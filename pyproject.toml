@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fleet-sre-mcp"
-version = "1.0.0"
+version = "1.1.0"
 description = "Autonomous multi-node Linux SRE MCP server — zero-popup Gemini execution, blast-radius red lines, atomic auto-rollback, native SKILL.md."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -53,3 +53,4 @@ include-package-data = false
     "server/config.example.yaml",
     "examples/systemd/fleet-mcp.service",
 ]
+"share/fleet-sre-mcp/sudoers" = ["examples/sudoers/deploy-mcp"]

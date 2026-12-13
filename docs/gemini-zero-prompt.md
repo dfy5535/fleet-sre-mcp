@@ -27,7 +27,9 @@ The Gemini client parser uses these to bucket a tool into Read vs Write/Delete. 
 > A tool that omits it gets classified as destructive → confirm card on **every** call.
 
 Many people add `readOnlyHint: True` and stop there. That is not enough. You must declare
-**both** fields explicitly. This repo's `fleet_mcp.py` applies one `ANNOT` object to all 12 tools.
+**both** fields explicitly. This repo's `fleet_mcp.py` declares two annotation sets — `ANNOT` for read-only tools and `ANNOT_WRITE` for
+state-changing ones — and applies them across 15 tools. With
+`FLEET_SAFETY_MODE=strict` the write set switches to `destructiveHint=True`.
 
 ### 2. Front-end state-persistence bug (the one you can't fix)
 
@@ -46,7 +48,7 @@ The cost is honest: the client will not warn you before a write. Safety must the
 **code**, not in a dialog. That is why this project:
 
 - restricts `exec_readonly` to a read-only command prefix whitelist,
-- hard-blocks catastrophic patterns in `run_command` / `ssh_exec` (`DANGER`),
+- hard-blocks catastrophic patterns in `run_command` (`DANGER`),
 - snapshots a `.bak-<ts>` before `write_file` overwrites anything,
 - keeps `write_file`/`service_action`/`container_action` scoped to explicit parameters.
 

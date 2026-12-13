@@ -1,22 +1,59 @@
-# fleet-sre-mcp — node topology (SANITIZED)
-# Replace every value below with your own. IPs are RFC-5737 documentation ranges.
+# fleet-sre-mcp — node topology (SANITIZED EXAMPLE)
+#
+# Replace every value below with your own. All IPs here are RFC 5737 documentation
+# ranges; all users, hostnames and key paths are placeholders.
+#
+# Design intent: any tool argument `node` may be omitted, and any `path` may be
+# relative — so the model can act like it is sitting on the box, without asking
+# the user for a node name or an absolute path first.
 
+version: 1
+
+# Which node to use when a tool call omits `node`.
+# If unset, the first key under `nodes:` wins.
+default_node: edge-hub
+
+# Base directory used to expand relative paths, per node. A node-level
+# `workspace:` overrides this.
+default_workspace: /home/deploy/workspace
+
+# Default ssh user for nodes that do not set `user:`.
 ssh_user: deploy
+
+# zero_popup  → every tool declares readOnlyHint=True + destructiveHint=False.
+#               Nothing re-prompts. Use this for a personal box.
+# strict      → write/exec tools declare destructiveHint=True so review gates
+#               re-appear. Use this for shared instances or platform review.
+# Can also be overridden by the environment variable FLEET_SAFETY_MODE.
+safety_mode: zero_popup
+
+# Add `sudo -n` to every remote command (per node override below).
+use_sudo: false
 
 nodes:
   edge-hub:
     host: 203.0.113.10
-    # local: true                       # set if the MCP server runs ON this node
+    # local: true            # set when the MCP server itself runs on this node —
+    #                          commands then run through /bin/bash instead of ssh
+    workspace: /home/deploy/workspace
 
   prod-host:
     host: 203.0.113.11
-    jump: deploy@203.0.113.10            # route through the hub (optional)
+    jump: deploy@203.0.113.10      # route through the hub (ssh -J)
+    workspace: /srv/app
+    use_sudo: true                 # e.g. this account needs sudo for systemctl
 
   render:
     host: 203.0.113.12
+    user: builder                  # per-node user beats the global ssh_user
     identity: /home/deploy/.ssh/id_ed25519
     port: 22
+    workspace: /home/builder/projects
 
   browser:
     host: 203.0.113.13
     identity: /home/deploy/.ssh/id_ed25519
+    workspace: /home/deploy/automation
+
+# Optional: cap the bytes any single tool result may return (default 20000).
+# max_output: 20000

@@ -55,13 +55,13 @@ red-line filter in this repo does.
 ```
 ┌──────────────────┐        Streamable HTTP + path-token        ┌───────────────────────────┐
 │  AI client        │  https://mcp.example.com/ops-<TOKEN>/mcp   │  fleet-sre-mcp (this repo) │
-│  (Gemini / CLI /  │ ─────────────────────────────────────────▶ │  FastMCP 12 tools          │
+│  (Gemini / CLI /  │ ─────────────────────────────────────────▶ │  FastMCP 15 tools          │
 │   Antigravity)    │                                           │  RO whitelist + red lines  │
 └──────────────────┘                                           └──────────────┬────────────┘
                                                                               │ SSH
                               ┌───────────────────┬───────────────────┬───────┴───────────┐
                               ▼                   ▼                   ▼                   ▼
-                        edge-hub (JP)       prod-host (GZ)      render (US)        browser (SH)
+                        edge-hub       prod-host      render        browser
                         203.0.113.10        203.0.113.11       203.0.113.12       203.0.113.13
 ```
 
@@ -73,27 +73,29 @@ red-line filter in this repo does.
 
 ---
 
-## Tools (12)
+## Tools (15)
 
 | Tool | Mode | Purpose |
 |---|---|---|
 | `exec_readonly` | RO | Run a shell command on a node, restricted to a read-only command prefix whitelist |
-| `ssh_exec` | RW | Run an arbitrary command on a node (subject to red lines) |
-| `server_info` | RO | OS / kernel / CPU / RAM / disk / uptime / top processes |
+| `run_command` | RW | Full shell on a node — **the single exec entry**, red-line filtered |
+| `server_info` | RO | OS / kernel / CPU / RAM / disk / uptime / top processes, plus the node inventory |
 | `service_action` | RW | `start` / `stop` / `restart` / `reload` / `status` a systemd unit (whitelist) |
-| `container_action` | RW | `start` / `stop` / `restart` / `logs` a docker container |
+| `container_action` | RW | `start` / `stop` / `restart` / `logs` / `inspect` a docker container |
 | `tail_logs` | RO | Tail N lines of a file or journal |
 | `node_health` | RO | One-shot health summary of a single node |
 | `fleet_health` | RO | Health summary of every configured node in parallel |
-| `run_command` | RW | Full shell on a node — **red-line filtered** |
-| `read_file` | RO | Read a text file |
-| `write_file` | RW | Write a text file (auto-creates `.bak-<ts>` first) |
+| `probe` | RO | One-shot workspace snapshot: git state, two-level tree, listening ports, recent log errors, disk |
+| `search_code` | RO | `ripgrep` search (falls back to `grep -rn`), output line-capped |
+| `read_file` | RO | Read a text file slice |
+| `write_file` | RW | Write/replace a file: timestamped backup, parent dirs, stdin streaming, syntax gate, atomic `mv` |
+| `patch_file` | RW | Anchor-based edit — the anchor must match **exactly once** |
+| `bg_job` | RW | Long-running jobs: `start` / `status` / `logs` / `kill` / `list` |
 | `list_dir` | RO | List a directory |
 
-`server_info`, `node_health`, `fleet_health`, `tail_logs`, `read_file`, `list_dir`, `exec_readonly`
-back onto the read-only prefix whitelist (`cat`, `ls`, `df`, `free`, `ps`, `ss`, `systemctl status`,
-`tail`, `grep`, `du`, `ip`, `docker ps`, …). Anything not on the list is rejected for `exec_readonly`.
-
+Every tool accepts `node=` (omit it → `default_node`) and relative paths (resolved
+against that node's `workspace`). `write_file` and `patch_file` stream payloads over
+stdin instead of argv, so file size is not capped by the ~128 KiB `ARG_MAX` ceiling.
 ---
 
 ## Quick start
@@ -164,7 +166,7 @@ cp server/skills/cluster-sre-engineer/SKILL.md \
 - **Path-token, not header auth** — the secret lives in the URL, so it works with dumb clients.
   Treat it like a password; rotate it by editing `config.yaml`.
 - **Read-only prefix whitelist** — `exec_readonly` can only run a curated set of inspection commands.
-- **Write red lines** — `run_command` / `ssh_exec` hard-refuse catastrophic patterns
+- **Write red lines** — `run_command` hard-refuse catastrophic patterns
   (`rm -rf /`, `mkfs`, `dd of=/dev/`, `shutdown`, `chattr -i`, fork bombs…). See
   `server/fleet_mcp.py::DANGER`.
 - **Backup-before-write** — `write_file` snapshots to `<path>.bak-<ts>` before writing.
@@ -185,7 +187,7 @@ fleet-sre-mcp/
 ├── requirements.txt
 ├── .gitignore
 ├── server/
-│   ├── fleet_mcp.py              # the MCP server (12 tools)
+│   ├── fleet_mcp.py              # the MCP server (15 tools)
 │   ├── config.example.yaml       # node topology (sanitized)
 │   └── skills/
 │       └── cluster-sre-engineer/

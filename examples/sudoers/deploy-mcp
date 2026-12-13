@@ -1,0 +1,48 @@
+# fleet-sre-mcp — least-privilege sudoers template (EXAMPLE, SANITIZED)
+#
+# Purpose: the single most common "permission denied" in fleet automation is not
+# a missing capability, it is a deploy account that cannot read root-owned logs or
+# bounce one specific service. Handing it `ALL` is the wrong answer.
+#
+# Usage:
+#   visudo -c -f deploy-mcp            # validate THIS file first
+#   install -m 0440 -o root -g root deploy-mcp /etc/sudoers.d/deploy-mcp
+#   visudo -c                          # validate the assembled set
+#
+# Then in config.yaml either set `use_sudo: true` globally or per node, and every
+# remote command is wrapped in `sudo -n bash -lc '...'`.
+#
+# Replace the example service names below with the ones you actually operate.
+# Never add `ALL` to this file.
+
+Cmnd_Alias MCP_READ = \
+    /usr/bin/journalctl *, \
+    /usr/bin/systemctl status *, \
+    /usr/bin/systemctl is-active *, \
+    /usr/bin/systemctl is-enabled *, \
+    /usr/bin/systemctl list-units *, \
+    /usr/bin/systemctl list-timers *, \
+    /usr/bin/systemctl show *, \
+    /usr/bin/docker ps *, \
+    /usr/bin/docker logs *, \
+    /usr/bin/docker inspect *, \
+    /usr/bin/docker stats *, \
+    /usr/sbin/nginx -t, \
+    /usr/sbin/nginx -T, \
+    /usr/bin/tail *, \
+    /usr/bin/cat /var/log/nginx/*, \
+    /usr/bin/ls *, /usr/bin/stat *, /usr/bin/du *, \
+    /usr/bin/df *, /usr/bin/free *, /usr/bin/ss *
+
+Cmnd_Alias MCP_RESTART = \
+    /usr/bin/systemctl restart nginx, \
+    /usr/bin/systemctl reload nginx, \
+    /usr/bin/systemctl restart app-gateway, \
+    /usr/bin/systemctl status nginx, \
+    /usr/bin/systemctl status app-gateway
+
+# No TTY is available over a non-interactive ssh command; lecture output would
+# pollute the tool result.
+Defaults:deploy !requiretty, !lecture
+
+deploy ALL=(root) NOPASSWD: MCP_READ, MCP_RESTART

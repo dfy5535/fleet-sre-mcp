@@ -29,7 +29,7 @@ sudo -u deploy ssh-copy-id deploy@203.0.113.11
 
 ```bash
 TOKEN="$(openssl rand -hex 10)"
-echo "$TOKEN"   # e.g. 53ea253d4a376f6d → URL becomes /ops-53ea253d4a376f6d/mcp
+echo "$TOKEN"   # e.g. 1f3c9a7e2b4d5061 → URL becomes /ops-1f3c9a7e2b4d5061/mcp
 ```
 
 Put it in the systemd unit env (below) and in nginx.
@@ -78,5 +78,5 @@ curl -s -o /dev/null -w '%{http_code}\n' https://mcp.example.com/            # 4
 curl -s -o /dev/null -w '%{http_code}\n' https://mcp.example.com/ops-<TOKEN>/mcp   # MCP endpoint
 ```
 
-From a Python MCP client, `list_tools()` should return 12 tools, each with
+From a Python MCP client, `list_tools()` should return 15 tools, each with
 `readOnlyHint=True, destructiveHint=False`.

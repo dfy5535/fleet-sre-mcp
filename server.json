@@ -1,8 +1,8 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.dfy5535/fleet-sre-mcp",
-  "description": "Autonomous multi-node Linux SRE MCP server: zero-popup Gemini annotations, read-only command whitelists, hard-coded catastrophic red lines, atomic .bak auto-rollback, and a native auto-routing SKILL.md.",
-  "version": "1.0.0",
+  "description": "Autonomous multi-node Linux SRE MCP: read-only whitelists, blast-radius red lines, atomic rollback.",
+  "version": "1.1.0",
   "repository": {
     "url": "https://github.com/dfy5535/fleet-sre-mcp",
     "source": "github"
@@ -11,7 +11,7 @@
     {
       "registryType": "pypi",
       "identifier": "fleet-sre-mcp",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "runtimeHint": "uvx",
       "packageArguments": [],
       "transport": {

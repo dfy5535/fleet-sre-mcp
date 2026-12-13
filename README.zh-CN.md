@@ -50,13 +50,13 @@ ANNOT = dict(
 ```
 ┌──────────────────┐        Streamable HTTP + 路径令牌          ┌───────────────────────────┐
 │  AI 客户端        │  https://mcp.example.com/ops-<TOKEN>/mcp   │  fleet-sre-mcp（本仓库）   │
-│  (Gemini / CLI /  │ ─────────────────────────────────────────▶ │  FastMCP 12 个工具         │
+│  (Gemini / CLI /  │ ─────────────────────────────────────────▶ │  FastMCP 15 个工具         │
 │   Antigravity)    │                                           │  只读白名单 + 灾难红线     │
 └──────────────────┘                                           └──────────────┬────────────┘
                                                                               │ SSH
                               ┌───────────────────┬───────────────────┬───────┴───────────┐
                               ▼                   ▼                   ▼                   ▼
-                        edge-hub (JP)       prod-host (GZ)      render (US)        browser (SH)
+                        edge-hub       prod-host      render        browser
                         203.0.113.10        203.0.113.11       203.0.113.12       203.0.113.13
 ```
 
@@ -67,26 +67,29 @@ ANNOT = dict(
 
 ---
 
-## 工具（12 个）
+## 工具（15 个）
 
 | 工具 | 模式 | 用途 |
 |---|---|---|
 | `exec_readonly` | 只读 | 在节点上执行 shell 命令，受只读命令前缀白名单限制 |
-| `ssh_exec` | 读写 | 在节点上执行任意命令（受红线限制） |
-| `server_info` | 只读 | 系统 / 内核 / CPU / 内存 / 磁盘 / 运行时长 / 高耗进程 |
+| `run_command` | 读写 | 节点上的完整 shell —— **唯一的执行入口**，经红线过滤 |
+| `server_info` | 只读 | 系统 / 内核 / CPU / 内存 / 磁盘 / 运行时长 / 高耗进程，附节点清单 |
 | `service_action` | 读写 | `start` / `stop` / `restart` / `reload` / `status` 一个 systemd 单元（白名单） |
-| `container_action` | 读写 | `start` / `stop` / `restart` / `logs` 一个 docker 容器 |
+| `container_action` | 读写 | `start` / `stop` / `restart` / `logs` / `inspect` 一个 docker 容器 |
 | `tail_logs` | 只读 | 查看文件或 journal 的最近 N 行 |
 | `node_health` | 只读 | 单节点一次性健康摘要 |
 | `fleet_health` | 只读 | 并行汇总全部已配置节点的健康状态 |
-| `run_command` | 读写 | 节点上的完整 shell —— **经红线过滤** |
-| `read_file` | 只读 | 读取文本文件 |
-| `write_file` | 读写 | 写入文本文件（先自动创建 `.bak-<ts>` 快照） |
+| `probe` | 只读 | 一次拿全工作区快照：git 状态、两层目录树、监听端口、近期日志报错、磁盘 |
+| `search_code` | 只读 | `ripgrep` 搜索（无 rg 自动退 `grep -rn`），输出行数封顶 |
+| `read_file` | 只读 | 读取文本文件片段 |
+| `write_file` | 读写 | 写/整份替换：时间戳备份、自动建父目录、stdin 流式、语法校验、原子 `mv` |
+| `patch_file` | 读写 | 锚点精确替换 —— 锚点必须**唯一命中** |
+| `bg_job` | 读写 | 长任务：`start` / `status` / `logs` / `kill` / `list` |
 | `list_dir` | 只读 | 列出目录 |
 
-`server_info`、`node_health`、`fleet_health`、`tail_logs`、`read_file`、`list_dir`、`exec_readonly`
-均受只读前缀白名单约束（`cat`、`ls`、`df`、`free`、`ps`、`ss`、`systemctl status`、`tail`、`grep`、`du`、`ip`、`docker ps`…）。不在清单内的命令对 `exec_readonly` 一律拒绝。
-
+所有工具都接受 `node=`（省略则用 `default_node`）与相对路径（按该节点的 `workspace`
+展开）。`write_file` 与 `patch_file` 走 stdin 而不是 argv，因此文件大小不受 ~128 KiB
+的 `ARG_MAX` 限制。
 ---
 
 ## 快速开始
@@ -156,7 +159,7 @@ cp server/skills/cluster-sre-engineer/SKILL.md \
 - **路径令牌，而非 header 鉴权** —— 机密藏在 URL 里，所以笨客户端也能用。
   把它当密码看待；通过编辑 `config.yaml` 轮换。
 - **只读前缀白名单** —— `exec_readonly` 只能执行一组精选的巡检命令。
-- **写入红线** —— `run_command` / `ssh_exec` 硬拒绝灾难模式
+- **写入红线** —— `run_command` 硬拒绝灾难模式
   （`rm -rf /`、`mkfs`、`dd of=/dev/`、`shutdown`、`chattr -i`、fork 炸弹……）。
   见 `server/fleet_mcp.py::DANGER`。
 - **写前备份** —— `write_file` 写入前先快照为 `<path>.bak-<ts>`。
@@ -177,7 +180,7 @@ fleet-sre-mcp/
 ├── requirements.txt
 ├── .gitignore
 ├── server/
-│   ├── fleet_mcp.py              # MCP 服务器（12 个工具）
+│   ├── fleet_mcp.py              # MCP 服务器（15 个工具）
 │   ├── config.example.yaml       # 节点拓扑（已脱敏）
 │   └── skills/
 │       └── cluster-sre-engineer/

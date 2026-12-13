@@ -12,7 +12,7 @@
 | Path-token URL `/ops-<TOKEN>/mcp` | nginx | Blind scanners hitting `/mcp`; the bare prefix returns 404 |
 | `readOnlyHint/destructiveHint` annotations | `fleet_mcp.py::ANNOT` | Per-call confirmation popups (UI only — see caveat) |
 | Read-only prefix whitelist | `RO_PREFIXES` + `exec_readonly` | Mutating commands via the "safe" tool |
-| Catastrophic red lines | `DANGER` + `run_command`/`ssh_exec` | `rm -rf /`, `mkfs`, `dd of=/dev/`, `shutdown`, `chattr -i`, fork bombs, `rclone sync/purge/delete` |
+| Catastrophic red lines | `DANGER` + `run_command` | `rm -rf /`, `mkfs`, `dd of=/dev/`, `shutdown`, `chattr -i`, fork bombs, `rclone sync/purge/delete` |
 | Backup-before-write | `write_file` | Irreversible overwrites (`.bak-<ts>` snapshot) |
 | Secret redaction | `_redact()` | `sk-…`, `Bearer …`, `AKIA…`, `-----BEGIN … PRIVATE KEY-----` leaking into output |
 | Per-node SSH keys | `config.yaml` | One compromised key ≠ whole fleet (use distinct keys / jump hosts) |

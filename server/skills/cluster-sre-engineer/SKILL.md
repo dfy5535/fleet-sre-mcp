@@ -1,6 +1,6 @@
 ---
 name: cluster-sre-engineer
-description: Automates multi-node Linux server administration, SRE diagnostics, code updates, and safe bug remediation via connected MCP tools (fleet-sre-mcp). Automatically triggers whenever the user mentions servers, cluster nodes, Ubuntu, SSH tunnels, Docker containers, systemd services, Nginx, API gateways, disk or memory alerts, log errors, deployment tasks, or asks to fix diagnose restart backup or rollback anything on the remote fleet.
+description: "Turns a phone or web client into a full remote Linux workstation and automates multi-node server administration through connected MCP tools (fleet-sre-mcp). Auto-triggers on server/node/cluster/Ubuntu/SSH-tunnel/Docker/systemd/Nginx/gateway/disk/memory/log-error/deployment mentions AND on everyday development work, which is the most common case: reading, creating or editing any code or config file; finding where a symbol, key or error string is defined; running a script, test suite, build or migration; starting a long render or crawl in the background and checking on it later; tailing logs to find a traceback; checking git branch, dirty files or project status; inspecting directory layout or listening ports; or asking to fix, diagnose, restart, back up, deploy or roll back anything on the remote fleet. Route first, do not ask: use probe before exploratory ls/read chains, search_code before opening whole files, patch_file before write_file, and bg_job for anything that may exceed 30 seconds."
 ---
 
 # Cluster SRE & Safe Automation Skill
@@ -54,3 +54,23 @@ End every task with four compact bullets:
 - **Backup & Undo**: exact backup path and one-line rollback command.
 - **Action Taken**: summary of diff and pre-flight result.
 - **Health Proof**: live process, port, and clean log confirmation across affected nodes.
+
+## 7. Tool Selection Cheatsheet (v1.3 surface)
+
+Pick the aggregate tool first; only fall back to raw reads when it genuinely misses.
+
+| Intent | Call |
+|---|---|
+| "what is wrong with this project / what is in here" | `probe` — one call returns git branch + dirty count + last 5 commits, two-level tree, listening ports, recent log errors, disk |
+| "where is X defined / who calls Y / find this error string" | `search_code` (rg, falls back to grep; line-capped) |
+| "change these few lines" | `patch_file` — anchor must match **exactly once**, auto `.bak-kira-<ts>`, atomic mv |
+| "create a file / replace it wholesale" | `write_file` — stdin streaming (no size limit), parent dirs created, `.py`/`.json` syntax-gated |
+| "run tests / build / render / crawl" | `bg_job start` → poll `status` → `logs` → `kill`; jobs survive the call via setsid |
+| "show me a file / a directory / the last log lines" | `read_file` / `list_dir` / `tail_logs` |
+| "restart that service / container" | `service_action` / `container_action` (whitelist-bound) |
+| "is the box healthy / is anything down" | `node_health` / `fleet_health` |
+| anything else, arbitrary shell | `run_command` — the single exec entry; `ssh_exec` has been merged away |
+
+- `node` may be omitted: it falls back to `default_node` from `config.yaml`. Paths may be relative and resolve against each node's `workspace`. Never ask the user for a node name or an absolute path before trying.
+- Safety modes: `FLEET_SAFETY_MODE=zero_popup` (default) keeps every tool popup-free; `strict` flips write/exec tools to `destructiveHint=True` for shared or reviewed environments.
+- Hard red lines with no switch: `mkfs`, `dd of=/dev/*`, `rm -rf /`, `shutdown|reboot|poweroff|halt`, fork bombs. `exec_readonly` additionally rejects `;` `&&` `||` backticks `$(` `>` `<` newlines and validates every pipe segment.
